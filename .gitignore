@@ -1,0 +1,20 @@
+# 로컬 파이썬·편집기 환경
+.venv/
+.venv313/
+.vscode/
+__pycache__/
+*.pyc
+
+# 실수로 설치된 npm 패키지
+node_modules/
+package.json
+package-lock.json
+
+# 로컬에만 두는 파일
+_중복 파일/
+2025_original/docs/*.hwpx
+
+# 큰 원자료: 스크립트로 다시 받을 수 있다
+2025_original/2_soi_vs_humidity/rhum/
+2026_reanalysis/data/raw/
+2026_reanalysis/data/processed/*.nc
