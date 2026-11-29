@@ -10,11 +10,13 @@ node_modules/
 package.json
 package-lock.json
 
-# 로컬에만 두는 파일
+# 로컬에만 두는 파일 (조원 이름·대화가 들어 있는 준비 자료)
 _중복 파일/
+기말 내용/
 2025_original/docs/*.hwpx
 
 # 큰 원자료: 스크립트로 다시 받을 수 있다
 2025_original/2_soi_vs_humidity/rhum/
+2025_revisited/data/raw/
 2026_reanalysis/data/raw/
 2026_reanalysis/data/processed/*.nc

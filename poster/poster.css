@@ -1,0 +1,164 @@
+/*
+  포스터 두 장이 함께 쓰는 양식.
+  48 x 36 in 가로형 학술 포스터를 2400 x 1800 CSS px 로 설계했고, render.py 가 2배 해상도 PNG 와 PDF 로 만든다.
+  글꼴: Pretendard (로컬 설치본). 그림: make_figures_*.py 가 assets/ 에 만든다.
+*/
+@page { size: 2400px 1800px; margin: 0; }
+:root {
+  --navy: #003378;
+  --navy-2: #1b4c95;
+  --tint: #eef3fa;
+  --ink: #1b2130;
+  --ink-2: #454d5f;
+  --muted: #697184;
+  --rule: #d3dbe7;
+  --tn: #0f6b4a;
+  --el: #c2410c;
+  --la: #1d5fb4;
+  --colw: 556px;
+  --gap: 32px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 2400px; height: 1800px; background: #ffffff; }
+body {
+  font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "tnum" 0;
+}
+.poster { width: 2400px; height: 1800px; display: flex; flex-direction: column; overflow: hidden; }
+
+/* ---------- 머리 ---------- */
+header {
+  flex: none; height: 232px; background: var(--navy); color: #fff;
+  display: flex; align-items: center; gap: 34px; padding: 0 48px 0 40px; position: relative;
+}
+header::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 7px;
+  background: linear-gradient(90deg, #5f8fd0 0%, #a9c3e6 100%);
+}
+.logo { width: 176px; height: 176px; flex: none; display: block; }
+.titles { flex: 1; min-width: 0; }
+.kicker { font-size: 21px; font-weight: 600; color: #b9cceb; letter-spacing: 0.01em; display: flex; align-items: center; gap: 14px; }
+.part {
+  font-size: 17px; font-weight: 700; color: var(--navy); background: #dbe7f8; letter-spacing: 0.02em;
+  padding: 3px 12px 3px; border-radius: 3px; white-space: nowrap;
+}
+h1 { font-size: 64px; font-weight: 800; line-height: 1.1; letter-spacing: -0.025em; margin-top: 8px; }
+.subtitle { font-size: 28px; font-weight: 500; color: #e4ecf8; margin-top: 12px; letter-spacing: -0.01em; }
+.en { font-size: 18.5px; color: #a3bbe0; margin-top: 7px; }
+.author { flex: none; text-align: right; padding-bottom: 6px; }
+.author .name { font-size: 31px; font-weight: 700; letter-spacing: -0.01em; }
+.author .affil { font-size: 21px; color: #d8e3f4; margin-top: 6px; }
+.author .course { font-size: 17.5px; color: #b9cceb; margin-top: 16px; }
+.author .repo { font-size: 16.5px; color: #a3bbe0; margin-top: 4px; }
+
+/* ---------- 핵심 수치 ---------- */
+.stats {
+  flex: none; display: grid; grid-template-columns: repeat(4, var(--colw)); gap: var(--gap);
+  padding: 24px 40px 0;
+}
+.stat {
+  background: var(--tint); border-left: 6px solid var(--navy);
+  display: flex; align-items: center; gap: 18px; padding: 15px 20px 15px 20px; min-height: 104px;
+}
+.stat .num { font-size: 44px; font-weight: 800; color: var(--navy); letter-spacing: -0.02em; white-space: nowrap; }
+.stat .num small { font-size: 30px; font-weight: 700; }
+.stat .lab { font-size: 17.5px; line-height: 1.4; color: var(--ink-2); }
+
+/* ---------- 본문 ---------- */
+main {
+  flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, var(--colw)); gap: var(--gap);
+  padding: 24px 40px 0;
+}
+.col { display: flex; flex-direction: column; gap: 22px; min-height: 0; }
+section h2 {
+  display: flex; align-items: center; gap: 12px;
+  font-size: 25px; font-weight: 700; color: var(--navy); letter-spacing: -0.015em; line-height: 1.25;
+  padding-bottom: 8px; border-bottom: 2px solid var(--navy); margin-bottom: 11px;
+}
+section h2 .n {
+  flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--navy); color: #fff;
+  font-size: 18px; font-weight: 700; display: grid; place-items: center;
+}
+p, li { font-size: 18.5px; line-height: 1.5; color: var(--ink); }
+p, li, td, th, figcaption, .lab { word-break: keep-all; overflow-wrap: break-word; }
+p + p { margin-top: 6px; }
+ul { padding-left: 22px; margin-top: 4px; }
+li { margin: 2px 0; }
+li::marker { color: var(--navy); }
+b { font-weight: 700; color: var(--navy); }
+b.tn { color: var(--tn); }
+b.el { color: var(--el); }
+b.la { color: var(--la); }
+figure { margin-top: 10px; }
+figure img { width: var(--colw); display: block; }
+figcaption { font-size: 14.5px; line-height: 1.4; color: var(--muted); margin-top: 2px; }
+
+table.methods { width: 100%; border-collapse: collapse; }
+table.methods th, table.methods td {
+  font-size: 16.5px; line-height: 1.4; padding: 6px 0; border-bottom: 1px solid var(--rule); vertical-align: top;
+}
+table.methods th { width: 98px; text-align: left; color: var(--navy); font-weight: 700; padding-right: 10px; }
+table.methods tr:first-child th, table.methods tr:first-child td { border-top: 1px solid var(--rule); }
+
+/* 2025년 발표와 이번 계산을 나란히 놓는 방법 표 */
+table.compare th { width: 76px; }
+table.compare td { padding-right: 12px; }
+table.compare td.old { width: 186px; color: var(--muted); }
+table.compare tr:first-child td { font-size: 14.5px; font-weight: 700; color: var(--navy); padding: 4px 0; }
+table.compare tr:first-child td.old { color: var(--muted); }
+table.compare tr:first-child th { padding: 4px 0; }
+
+/* 본문 사이에 넣는 작은 수치 표 */
+table.mini { width: 100%; border-collapse: collapse; margin-top: 10px; }
+table.mini th, table.mini td {
+  font-size: 15.5px; line-height: 1.35; padding: 5px 0 5px 8px; border-bottom: 1px solid var(--rule); text-align: right;
+}
+table.mini th { font-size: 14.5px; font-weight: 700; color: var(--navy); border-bottom: 2px solid var(--navy); }
+table.mini th:first-child, table.mini td:first-child { text-align: left; padding-left: 0; }
+table.mini td.warn { color: #b3261e; font-weight: 700; }
+p.after { margin-top: 8px; }
+
+/* 결론 상자 안의 판정 표: 발표의 주장 | 다시 계산한 결과 | 판정 */
+table.verdict { width: 100%; border-collapse: collapse; }
+table.verdict td {
+  font-size: 16px; line-height: 1.38; padding: 6px 10px 6px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.24);
+  vertical-align: top; text-align: left; color: #fff;
+}
+table.verdict tr:first-child td { border-top: 1px solid rgba(255, 255, 255, 0.24); }
+table.verdict td:first-child { width: 176px; font-weight: 700; }
+table.verdict td.v { width: 44px; font-weight: 800; white-space: nowrap; padding-right: 0; text-align: right; }
+table.verdict td.v.ok { color: #8ee3bf; }
+table.verdict td.v.half { color: #ffd98a; }
+table.verdict td.v.ng { color: #ffb59c; }
+.conclusion p.closing { font-size: 16.5px; line-height: 1.48; color: #fff; margin-top: 10px; }
+
+.conclusion { background: var(--navy); color: #fff; padding: 20px 24px 22px; }
+.conclusion h2 { color: #fff; border-color: rgba(255, 255, 255, 0.45); }
+.conclusion h2 .n { background: #fff; color: var(--navy); }
+.conclusion ol { padding-left: 24px; }
+.conclusion li { font-size: 18.5px; line-height: 1.48; color: #fff; margin: 5px 0; }
+.conclusion li::marker { color: #a9c3e6; font-weight: 700; }
+.conclusion b { color: #fff; }
+
+.limits p { font-size: 16.5px; color: var(--ink-2); }
+.repro { background: #f3f5f9; border: 1px solid #dde4ee; padding: 14px 18px 15px; }
+.repro h3 { font-size: 17px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+.repro div { font-size: 15px; line-height: 1.45; color: var(--ink-2); margin-top: 5px; }
+.repro code {
+  font-family: "Cascadia Mono", Consolas, monospace; font-size: 14px; color: var(--ink);
+  background: #ffffff; border: 1px solid #dde4ee; padding: 1px 6px; white-space: nowrap;
+}
+.refs h3 { font-size: 17px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+.refs ul { list-style: none; padding-left: 0; margin: 0; }
+.refs li { font-size: 13.8px; line-height: 1.36; color: var(--ink-2); padding-left: 1.2em; text-indent: -1.2em; margin: 1px 0; }
+.refs i { font-style: italic; }
+
+/* ---------- 바닥 ---------- */
+footer {
+  flex: none; height: 50px; margin-top: 20px; background: #f3f5f9; border-top: 1px solid #dde4ee;
+  display: flex; align-items: center; justify-content: space-between; padding: 0 40px;
+  font-size: 15px; color: var(--ink-2);
+}
+footer .k { color: var(--navy); font-weight: 700; margin-right: 8px; }

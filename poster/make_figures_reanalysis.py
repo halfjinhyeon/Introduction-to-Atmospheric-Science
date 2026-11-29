@@ -1,9 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-make_figures.py — 포스터 전용 그림 8장을 poster/assets 에 만든다.
+make_figures_reanalysis.py — 포스터 2부(재분석)의 그림 8장을 poster/assets/p2_*.png 로 만든다.
 
-그림 크기는 포스터 HTML 의 CSS 픽셀 단위(1 in = 96 px)로 정했고, 2배 해상도(192 dpi)로 저장한다.
-따라서 그림 속 글자 크기(pt)는 포스터 위에서 px x 0.75 와 같다.
+양식(글꼴, 색, 그림 크기 단위)은 style.py 에 있다.
 자료는 ../2026_reanalysis/data 에서 읽는다 (먼저 2026_reanalysis/run_all.py 를 실행해 둘 것).
 """
 from __future__ import annotations
@@ -11,8 +10,6 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-import cartopy.crs as ccrs
-import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -23,67 +20,15 @@ from scipy import stats
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "2026_reanalysis" / "src"))
 import common as cm  # noqa: E402
+from style import AXIS, EL, INK, INK2, LA, NEU, PX, TN, TN_TEXT, figure, map_frame, pc, save  # noqa: E402
 
-OUT = HERE / "assets"
-OUT.mkdir(exist_ok=True)
 PROC = cm.PROC
 BASE = cm.BASE
-pc = ccrs.PlateCarree()
-
-# ----------------------------------------------------------------------------
-# 포스터 양식
-# ----------------------------------------------------------------------------
-COLW = 556                      # 포스터 한 칸의 폭 (CSS px)
-DPI = 192                       # 2배 해상도
-PX = 0.75                       # 1 css px = 0.75 pt
-
-NAVY = "#003378"
-EL, LA, TN, NEU, INK, INK2, MUTED, GRID, AXIS = (
-    "#eb6834", "#2a78d6", "#1baf7a", "#898781", "#0b0b0b", "#52514e", "#898781", "#e6e5df", "#c3c2b7")
-TN_TEXT = "#0f6b4a"             # 흰 바탕에서 읽히는 진한 청록 (글자용)
-
-mpl.rcParams.update({
-    "font.family": "Pretendard", "font.size": 15 * PX,
-    "axes.titlesize": 15 * PX, "axes.labelsize": 15 * PX,
-    "xtick.labelsize": 14 * PX, "ytick.labelsize": 14 * PX, "legend.fontsize": 14 * PX,
-    "axes.linewidth": 0.8, "axes.edgecolor": INK2, "axes.labelcolor": INK,
-    "xtick.color": INK2, "ytick.color": INK2, "xtick.major.size": 3.5, "ytick.major.size": 3.5,
-    "xtick.major.width": 0.8, "ytick.major.width": 0.8,
-    "axes.spines.top": False, "axes.spines.right": False,
-    "legend.frameon": False, "legend.handlelength": 1.3, "legend.borderaxespad": 0.2,
-    "grid.color": GRID, "grid.linewidth": 0.7, "axes.unicode_minus": True,
-    "savefig.dpi": DPI, "figure.dpi": DPI, "hatch.linewidth": 0.4,
-})
-
-
-def figure(h_px: float, w_px: float = COLW):
-    return plt.figure(figsize=(w_px / 96, h_px / 96))
-
-
-def save(fig, name: str) -> None:
-    fig.savefig(OUT / f"{name}.png", dpi=DPI, facecolor="white")
-    plt.close(fig)
-    print(f"saved assets/{name}.png")
 
 
 def pct(series: pd.Series, df: pd.DataFrame | None = None) -> pd.Series:
     ref = series.loc[BASE[0]:BASE[1]].mean()
     return 100 * (series / ref - 1)
-
-
-def map_frame(ax, extent, dx, dy, labels=True):
-    from cartopy.mpl.ticker import LatitudeFormatter, LongitudeFormatter
-
-    ax.set_extent(extent, crs=pc)
-    ax.coastlines("50m", linewidth=0.7, color=INK2, zorder=5)
-    ax.set_xticks(np.arange(np.ceil(extent[0] / dx) * dx, extent[1] + 1e-6, dx), crs=pc)
-    ax.set_yticks(np.arange(np.ceil(extent[2] / dy) * dy, extent[3] + 1e-6, dy), crs=pc)
-    ax.xaxis.set_major_formatter(LongitudeFormatter(degree_symbol="°"))
-    ax.yaxis.set_major_formatter(LatitudeFormatter(degree_symbol="°"))
-    ax.tick_params(labelbottom=labels, labelleft=labels, length=2.5, labelsize=12.5 * PX)
-    for s in ax.spines.values():
-        s.set_visible(True)
-        s.set_linewidth(0.8)
 
 
 df = cm.load_all()                 # 1951–2025
@@ -99,7 +44,7 @@ def fig_climatology():
     share = 100 * ltm.isel(time=[9, 10, 11]).sum("time") / ltm.sum("time").where(ltm.sum("time") > 0)
     clim = pd.read_csv(PROC / "clim_monthly.csv", index_col="month")
 
-    fig = figure(318)
+    fig = figure(306)
     ax = fig.add_axes([0.075, 0.27, 0.43, 0.71], projection=pc)
     map_frame(ax, [68, 90, 5, 24], 10, 10)
     cmap = LinearSegmentedColormap.from_list("t", ["#ffffff", "#dff4ea", "#9fdfc4", "#45c393", "#1a9467", "#0b5e40"])
@@ -134,7 +79,7 @@ def fig_climatology():
     ax.text(11, 322, "북동\n몬순", ha="center", va="top", fontsize=12.5 * PX, color=TN_TEXT, fontweight="bold",
             linespacing=1.1)
     ax.legend(loc="upper left", bbox_to_anchor=(-0.02, 1.02), handlelength=0.9, handletextpad=0.4)
-    save(fig, "p_climatology")
+    save(fig, "p2_climatology")
 
 
 # ----------------------------------------------------------------------------
@@ -157,7 +102,7 @@ def fig_original():
     null = np.array([np.corrcoef(*d.loc[~d.year.isin(rng.choice(yrs, 9, replace=False)), ["soi", "avg_rhum"]].values.T)[0, 1]
                      for _ in range(20000)])
 
-    fig = figure(250)
+    fig = figure(238)
     ax = fig.add_axes([0.105, 0.2, 0.37, 0.72])
     ax.scatter(d.soi[keep], d.avg_rhum[keep], s=12, color=INK2, lw=0, zorder=3, label="남긴 20년")
     ax.scatter(d.soi[~keep], d.avg_rhum[~keep], s=13, facecolor="none", edgecolor=EL, lw=1.0, marker="D", zorder=3,
@@ -186,7 +131,7 @@ def fig_original():
     ax.set_yticks([])
     ax.spines["left"].set_visible(False)
     ax.set_xlim(-0.3, 0.5)
-    save(fig, "p_original")
+    save(fig, "p2_original")
 
 
 # ----------------------------------------------------------------------------
@@ -227,7 +172,7 @@ def fig_forest():
         row("1901–1950년", e1.n34_ond, e1.nemr_tn, TN),
         row("1989–2025년", e2.n34_ond, e2.nemr_tn, TN),
     ]
-    fig = figure(520)
+    fig = figure(566)
     ax = fig.add_axes([0.355, 0.085, 0.5, 0.86])
     n = len(rows)
     ax.axvspan(-0.227, 0.227, color="#f2f1ec", lw=0, zorder=0)
@@ -262,7 +207,7 @@ def fig_forest():
          Line2D([], [], marker="o", ls="", mfc="white", mec=INK2, mew=1.6, ms=6.5, label="유의하지 않음")]
     fig.legend(handles=h, loc="lower left", bbox_to_anchor=(0.0, 0.0), ncol=1, handletextpad=0.2,
                fontsize=12.5 * PX, labelspacing=0.3)
-    save(fig, "p_forest")
+    save(fig, "p2_forest")
     for rw in rows:
         print(f"  {rw['label']:22s} r={rw['r']:+.2f} [{rw['lo']:+.2f},{rw['hi']:+.2f}] p={rw['p']:.3f} n={rw['n']}")
 
@@ -285,8 +230,8 @@ def fig_sliding():
     s_tn = sliding(full.n34_ond, full.nemr_tn)
     s_sl = sliding(full.n34_ond, full.sri_lanka)
     s_in = sliding(full.n34_jjas, full.ismr)
-    fig = figure(330)
-    ax = fig.add_axes([0.115, 0.145, 0.72, 0.81])
+    fig = figure(376)
+    ax = fig.add_axes([0.115, 0.13, 0.72, 0.83])
     ax.axhspan(-rc, rc, color="#f2f1ec", lw=0, zorder=0)
     ax.axhline(0, color=INK2, lw=0.7)
     ax.plot(s_in.index, s_in, color=NEU, lw=1.6, ls=(0, (4, 1.6)))
@@ -302,7 +247,7 @@ def fig_sliding():
     ax.set_xticks([1920, 1940, 1960, 1980, 2000])
     ax.set_xlabel("21년 이동 창의 중심 연도", labelpad=2)
     ax.set_ylabel("Niño3.4와의 상관", labelpad=2)
-    save(fig, "p_sliding")
+    save(fig, "p2_sliding")
     print(f"  TN last {s_tn.iloc[-1]:+.2f} @ {s_tn.index[-1]}; rc={rc:.3f}")
 
 
@@ -345,7 +290,7 @@ def fig_composite():
     cb = fig.colorbar(im, cax=cax, orientation="horizontal", ticks=[-4, -2, -1, 1, 2, 4])
     cb.ax.tick_params(labelsize=12 * PX, length=2)
     cb.set_label("강수 차이 (mm/일), 엘니뇨 해 − 라니냐 해", fontsize=13 * PX, labelpad=2)
-    save(fig, "p_composite")
+    save(fig, "p2_composite")
 
 
 # ----------------------------------------------------------------------------
@@ -360,7 +305,7 @@ def fig_regions():
     la = df.index[df.enso == "La Niña"]
     rng = np.random.default_rng(3)
     regs = list(REG_KO)
-    fig = figure(300)
+    fig = figure(336)
     ax = fig.add_axes([0.2, 0.15, 0.77, 0.73])
     ax.axvline(0, color=INK2, lw=0.8)
     for j, col in enumerate(regs):
@@ -386,7 +331,7 @@ def fig_regions():
     h = [Line2D([], [], marker="o", ls="-", color=EL, ms=6.5, lw=2, label="엘니뇨 해 (26년)"),
          Line2D([], [], marker="o", ls="-", color=LA, ms=6.5, lw=2, label="라니냐 해 (24년)")]
     fig.legend(handles=h, loc="upper left", bbox_to_anchor=(0.19, 1.0), ncol=2, columnspacing=1.2, handletextpad=0.4)
-    save(fig, "p_regions")
+    save(fig, "p2_regions")
 
 
 # ----------------------------------------------------------------------------
@@ -404,8 +349,8 @@ def fig_iod():
         res = y - A @ coef
         return coef[1:], 1 - res.var() / y.var()
 
-    fig = figure(268)
-    ax = fig.add_axes([0.2, 0.17, 0.66, 0.7])
+    fig = figure(308)
+    ax = fig.add_axes([0.2, 0.15, 0.66, 0.74])
     ax.axvline(0, color=INK2, lw=0.8)
     for j, col in enumerate(regs):
         y = cm.zscore(df[col])
@@ -433,7 +378,7 @@ def fig_iod():
     h = [Line2D([], [], marker="o", ls="-", color=INK, ms=6.5, lw=2, label="ENSO (Niño3.4)"),
          Line2D([], [], marker="D", ls="-", color=TN, ms=6, lw=2, label="IOD (DMI)")]
     fig.legend(handles=h, loc="upper left", bbox_to_anchor=(0.19, 1.0), ncol=2, columnspacing=1.2, handletextpad=0.4)
-    save(fig, "p_iod")
+    save(fig, "p2_iod")
 
 
 # ----------------------------------------------------------------------------
@@ -464,7 +409,7 @@ def fig_cases():
     ax.legend(loc="upper left", bbox_to_anchor=(-0.01, 1.02), handlelength=1.4)
     ax.yaxis.grid(True)
     ax.set_axisbelow(True)
-    save(fig, "p_cases")
+    save(fig, "p2_cases")
 
 
 if __name__ == "__main__":
